@@ -16,6 +16,7 @@ import { normalizeCoolapkDeepLink } from './utils/coolapkRoute';
 import { installDiagnosticLogging, logDiagnostic, logDiagnosticLimited, logWindowErrorDiagnostic, summarizeDiagnosticError } from './utils/diagnosticLogger';
 import { isResizeObserverWarning } from './utils/windowError';
 import { initializeWebViewCompatibility } from './utils/webviewCompatibility';
+import { installEmojiImageProxy } from './utils/emojiImageProxy';
 
 // 在设置、路由及启动检查开始发起请求前补齐旧 WebView 接口。
 initializeWebViewCompatibility();
@@ -27,6 +28,8 @@ const androidIconStylesReady = /android/i.test(navigator.userAgent) ? import('vi
 if (/android/i.test(navigator.userAgent)) document.documentElement.dataset.iconRenderer = 'svg';
 setupGlobalAlertProxy();
 installDiagnosticLogging();
+// 酷安 CDN 要求图片请求携带站内 Referer，正文/面板里的表情裸 <img> 会被拦截，统一改走客户端图片代理。
+installEmojiImageProxy();
 
 const app = createApp(App);
 const pinia = createPinia();
